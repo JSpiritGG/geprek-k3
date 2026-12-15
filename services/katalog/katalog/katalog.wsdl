@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions name="KatalogGeprekK3"
+    targetNamespace="urn:geprek-k3:katalog"
+    xmlns="http://schemas.xmlsoap.org/wsdl/"
+    xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+    xmlns:tns="urn:geprek-k3:katalog"
+    xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+
+  <types>
+    <xsd:schema targetNamespace="urn:geprek-k3:katalog" elementFormDefault="qualified">
+      <xsd:element name="CekHargaRequest">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="menuId" type="xsd:string"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:element name="CekHargaResponse">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="menuId" type="xsd:string"/>
+            <xsd:element name="nama" type="xsd:string"/>
+            <xsd:element name="harga" type="xsd:int"/>
+            <xsd:element name="stok" type="xsd:int"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+    </xsd:schema>
+  </types>
+
+  <message name="CekHargaInput"><part name="parameters" element="tns:CekHargaRequest"/></message>
+  <message name="CekHargaOutput"><part name="parameters" element="tns:CekHargaResponse"/></message>
+
+  <portType name="KatalogPortType">
+    <operation name="CekHarga">
+      <input message="tns:CekHargaInput"/>
+      <output message="tns:CekHargaOutput"/>
+    </operation>
+  </portType>
+
+  <binding name="KatalogBinding" type="tns:KatalogPortType">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <operation name="CekHarga">
+      <soap:operation soapAction="urn:geprek-k3:katalog#CekHarga"/>
+      <input><soap:body use="literal"/></input>
+      <output><soap:body use="literal"/></output>
+    </operation>
+  </binding>
+
+  <service name="KatalogService">
+    <port name="KatalogPort" binding="tns:KatalogBinding">
+      <soap:address location="http://localhost:8080/soap/katalog"/>
+    </port>
+  </service>
+</definitions>

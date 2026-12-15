@@ -1,0 +1,36 @@
+############ CHAOS: rekomendasi
+>> Mematikan layanan: rekomendasi
+>> Status dependensi menurut gateway
+{"katalog":{"circuit":"CLOSED","status":"ok"},"notifikasi":{"circuit":"CLOSED","status":"ok"},"pembayaran":{"circuit":"CLOSED","status":"ok"},"pesanan":{"circuit":"CLOSED","status":"ok"},"rekomendasi":{"circuit":"CLOSED","status":"down"}}
+
+>> Menu (katalog)
+HTTP 200 0.003087s
+>> Beranda (komposit)
+degraded = ['rekomendasi'] | sumber rekomendasi = fallback-statis
+>> Buat pesanan
+HTTP 201 0.022280s
+>> Menghidupkan kembali rekomendasi
+############ CHAOS: pembayaran
+>> Mematikan layanan: pembayaran
+>> Status dependensi menurut gateway
+{"katalog":{"circuit":"CLOSED","status":"ok"},"notifikasi":{"circuit":"CLOSED","status":"ok"},"pembayaran":{"circuit":"CLOSED","status":"down"},"pesanan":{"circuit":"CLOSED","status":"ok"},"rekomendasi":{"circuit":"CLOSED","status":"ok"}}
+
+>> Menu (katalog)
+HTTP 200 0.002704s
+>> Beranda (komposit)
+degraded = [] | sumber rekomendasi = model 1.0.0
+>> Buat pesanan
+HTTP 424 1.290814s
+>> Menghidupkan kembali pembayaran
+############ CHAOS: notifikasi
+>> Mematikan layanan: notifikasi
+>> Status dependensi menurut gateway
+{"katalog":{"circuit":"CLOSED","status":"ok"},"notifikasi":{"circuit":"CLOSED","status":"down"},"pembayaran":{"circuit":"CLOSED","status":"ok"},"pesanan":{"circuit":"CLOSED","status":"ok"},"rekomendasi":{"circuit":"CLOSED","status":"ok"}}
+
+>> Menu (katalog)
+HTTP 200 0.004418s
+>> Beranda (komposit)
+degraded = [] | sumber rekomendasi = model 1.0.0
+>> Buat pesanan
+HTTP 201 0.025194s
+>> Menghidupkan kembali notifikasi

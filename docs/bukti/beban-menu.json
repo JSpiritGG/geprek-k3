@@ -1,0 +1,11 @@
+{
+ "path": "/api/v1/menu",
+ "users": 10,
+ "detik": 15.0,
+ "permintaan": 6376,
+ "rps": 424.7,
+ "p50_ms": 22.5,
+ "p95_ms": 38.5,
+ "p99_ms": 47.9,
+ "galat": {}
+}

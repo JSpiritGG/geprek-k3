@@ -1,0 +1,123 @@
+openapi: 3.0.3
+info:
+  title: Notifikasi API - Geprek K3
+  version: 1.0.0
+  description: 'Konsumen event `geprek.events` (Redis Streams, consumer group `notifikasi`). Pengiriman disimulasikan lewat log.
+
+
+    Kebijakan versi: URL berprefiks /v1. Perubahan yang mematahkan kontrak dirilis sebagai /v2 dan /v1 dipertahankan minimal satu semester setelah
+    diumumkan deprecated (header `Deprecation`). Penambahan field bersifat aditif; konsumen wajib menjadi tolerant reader (abaikan field yang
+    tidak dikenal).'
+servers:
+- url: http://notifikasi:8000
+paths:
+  /v1/notifikasi:
+    get:
+      tags:
+      - notifikasi
+      summary: Riwayat notifikasi
+      parameters:
+      - name: X-Trace-Id
+        in: header
+        required: false
+        schema:
+          type: string
+        description: ID jejak lintas layanan. Dibuat gateway bila kosong dan selalu dikembalikan di header respons.
+      - name: pelanggan
+        in: query
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+  /health:
+    get:
+      tags:
+      - operasional
+      summary: Status kesehatan layanan
+      responses:
+        '200':
+          description: Sehat
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+        '503':
+          description: Ada dependensi lokal yang mati
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+      parameters:
+      - name: X-Trace-Id
+        in: header
+        required: false
+        schema:
+          type: string
+        description: ID jejak lintas layanan. Dibuat gateway bila kosong dan selalu dikembalikan di header respons.
+  /metrics:
+    get:
+      tags:
+      - operasional
+      summary: Metrik format teks Prometheus
+      responses:
+        '200':
+          description: Metrik
+          content:
+            text/plain:
+              schema:
+                type: string
+      parameters:
+      - name: X-Trace-Id
+        in: header
+        required: false
+        schema:
+          type: string
+        description: ID jejak lintas layanan. Dibuat gateway bila kosong dan selalu dikembalikan di header respons.
+components:
+  schemas:
+    Error:
+      type: object
+      required:
+      - error
+      properties:
+        error:
+          type: object
+          required:
+          - code
+          - message
+          properties:
+            code:
+              type: string
+              example: VALIDASI_GAGAL
+            message:
+              type: string
+            trace_id:
+              type: string
+              nullable: true
+            details:
+              type: object
+              additionalProperties: true
+    Health:
+      type: object
+      properties:
+        status:
+          type: string
+          enum:
+          - ok
+          - degraded
+        service:
+          type: string
+        checks:
+          type: object
+          additionalProperties:
+            type: string

@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install ruff==0.8.* pyyaml flask requests redis PyJWT
+      - run: ruff check .
+      - name: Kontrak OpenAPI sesuai kode
+        run: python scripts/cek_kontrak.py
+
+  test:
+    needs: lint
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        service: [katalog, pesanan, pembayaran, notifikasi, rekomendasi, gateway]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r services/${{ matrix.service }}/requirements.txt -r requirements-dev.txt
+      - name: Tes ${{ matrix.service }} + pustaka bersama
+        run: pytest services/${{ matrix.service }}/tests common/tests --cov=services/${{ matrix.service }} --cov=common --cov-report=term --cov-fail-under=75
+
+  compose-build:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cp .env.example .env && sed -i "s/^JWT_SECRET=.*/JWT_SECRET=$(openssl rand -hex 32)/" .env
+      - run: docker compose build
+      - name: Smoke test seluruh sistem
+        run: |
+          docker compose up -d
+          for i in $(seq 1 30); do curl -fs localhost:8080/health && break; sleep 2; done
+          curl -fs localhost:8080/api/v1/menu > /dev/null
+          curl -fs localhost:8080/health/dependencies
+      - if: always()
+        run: docker compose logs --tail=50 && docker compose down -v

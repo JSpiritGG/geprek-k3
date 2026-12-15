@@ -1,0 +1,39 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "urn:geprek-k3:event-envelope:v1",
+ "title": "Amplop event Geprek K3 (v1)",
+ "description": "Semua event di stream Redis `geprek.events` memakai amplop ini. Field baru boleh ditambahkan (aditif); konsumen wajib mengabaikan field/tipe yang tidak dikenal. Perubahan yang mematahkan dinaikkan ke version 2 dan dipublikasikan berdampingan selama masa transisi.",
+ "type": "object",
+ "required": [
+  "event_id",
+  "type",
+  "version",
+  "occurred_at",
+  "data"
+ ],
+ "properties": {
+  "event_id": {
+   "type": "string",
+   "description": "UUID hex; kunci idempotensi konsumen"
+  },
+  "type": {
+   "type": "string"
+  },
+  "version": {
+   "const": 1
+  },
+  "occurred_at": {
+   "type": "string",
+   "format": "date-time"
+  },
+  "trace_id": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "data": {
+   "type": "object"
+  }
+ }
+}

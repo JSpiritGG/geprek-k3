@@ -1,0 +1,197 @@
+{
+ "version": "1.0.0",
+ "trained_at": "2026-12-14T07:42:27+00:00",
+ "algoritma": "asosiasi item (confidence) + popularitas per slot waktu",
+ "bobot": {
+  "asosiasi": 0.7,
+  "popularitas": 0.3
+ },
+ "data": {
+  "file": "transaksi_contoh.csv",
+  "sha256": "dd39035928b389d18f446e9c51d15e2322702874aa63a0872afd646ee2b65b61",
+  "n_transaksi": 1940,
+  "rentang": [
+   "2026-09-01",
+   "2026-10-30"
+  ],
+  "jenis": "SINTETIS"
+ },
+ "metrics": {
+  "hit_rate_at_3": 0.662,
+  "baseline_populer_hit_rate_at_3": 0.5374,
+  "n_train": 1552,
+  "n_test": 388
+ },
+ "batasan": [
+  "Dilatih pada data sintetis; akurasi pada pembeli nyata belum terbukti.",
+  "Tidak personal: semua pengguna dengan keranjang dan jam sama mendapat hasil sama.",
+  "Menu baru tidak akan direkomendasikan sampai muncul di data latih (cold start item).",
+  "Tidak mengetahui stok; penyaringan stok dilakukan gateway.",
+  "Asosiasi bukan kausalitas; pola bisa berubah saat ada promo atau ganti semester."
+ ],
+ "asosiasi": {
+  "AG-BAWANG": {
+   "TELUR": 0.1208,
+   "NASI": 0.3527,
+   "AG-KEJU": 0.029,
+   "ES-JERUK": 0.1763,
+   "ES-TEH": 0.529,
+   "TAHU-TEMPE": 0.1618,
+   "AG-ORI": 0.0845,
+   "AG-MATAH": 0.029,
+   "AIR": 0.1618,
+   "AG-MOZA": 0.0314
+  },
+  "TELUR": {
+   "AG-BAWANG": 0.2404,
+   "NASI": 0.125,
+   "AG-KEJU": 0.2067,
+   "ES-JERUK": 0.3077,
+   "AG-MATAH": 0.1683,
+   "ES-TEH": 0.4423,
+   "AG-MOZA": 0.1827,
+   "TAHU-TEMPE": 0.101,
+   "AG-ORI": 0.3365,
+   "AIR": 0.1394
+  },
+  "NASI": {
+   "AG-BAWANG": 0.4257,
+   "TELUR": 0.0758,
+   "ES-TEH": 0.5364,
+   "TAHU-TEMPE": 0.1691,
+   "AG-ORI": 0.6093,
+   "ES-JERUK": 0.1749,
+   "AIR": 0.1458,
+   "AG-KEJU": 0.0175,
+   "AG-MOZA": 0.0146
+  },
+  "AG-KEJU": {
+   "TELUR": 0.1021,
+   "ES-JERUK": 0.4537,
+   "AG-BAWANG": 0.0285,
+   "ES-TEH": 0.38,
+   "TAHU-TEMPE": 0.19,
+   "AG-MATAH": 0.0404,
+   "AG-MOZA": 0.0475,
+   "AIR": 0.0926,
+   "AG-ORI": 0.0808,
+   "NASI": 0.0143
+  },
+  "ES-JERUK": {
+   "TELUR": 0.1265,
+   "AG-KEJU": 0.3775,
+   "AG-MOZA": 0.2668,
+   "AG-BAWANG": 0.1443,
+   "TAHU-TEMPE": 0.1818,
+   "NASI": 0.1186,
+   "AG-ORI": 0.2194,
+   "AG-MATAH": 0.087
+  },
+  "AG-MATAH": {
+   "TELUR": 0.1171,
+   "ES-TEH": 0.5485,
+   "AG-MOZA": 0.0268,
+   "TAHU-TEMPE": 0.1438,
+   "AG-KEJU": 0.0569,
+   "AIR": 0.1572,
+   "AG-BAWANG": 0.0401,
+   "ES-JERUK": 0.1472,
+   "AG-ORI": 0.0669
+  },
+  "ES-TEH": {
+   "AG-MATAH": 0.1728,
+   "TELUR": 0.0969,
+   "AG-ORI": 0.4194,
+   "AG-BAWANG": 0.2308,
+   "TAHU-TEMPE": 0.1728,
+   "NASI": 0.1939,
+   "AG-MOZA": 0.1096,
+   "AG-KEJU": 0.1686
+  },
+  "AG-ORI": {
+   "ES-TEH": 0.5574,
+   "TAHU-TEMPE": 0.1513,
+   "NASI": 0.2927,
+   "AG-KEJU": 0.0476,
+   "AIR": 0.1499,
+   "ES-JERUK": 0.1555,
+   "AG-BAWANG": 0.049,
+   "TELUR": 0.098,
+   "AG-MOZA": 0.0392,
+   "AG-MATAH": 0.028
+  },
+  "AG-MOZA": {
+   "ES-JERUK": 0.4639,
+   "TELUR": 0.1306,
+   "AG-MATAH": 0.0275,
+   "TAHU-TEMPE": 0.1959,
+   "ES-TEH": 0.3574,
+   "AIR": 0.11,
+   "AG-KEJU": 0.0687,
+   "AG-ORI": 0.0962,
+   "AG-BAWANG": 0.0447,
+   "NASI": 0.0172
+  },
+  "TAHU-TEMPE": {
+   "ES-TEH": 0.5046,
+   "NASI": 0.1785,
+   "AG-ORI": 0.3323,
+   "AG-MOZA": 0.1754,
+   "AG-MATAH": 0.1323,
+   "ES-JERUK": 0.2831,
+   "AG-KEJU": 0.2462,
+   "TELUR": 0.0646,
+   "AIR": 0.1262,
+   "AG-BAWANG": 0.2062
+  },
+  "AIR": {
+   "AG-MOZA": 0.1245,
+   "TAHU-TEMPE": 0.1595,
+   "AG-KEJU": 0.1518,
+   "AG-ORI": 0.4163,
+   "AG-MATAH": 0.1829,
+   "NASI": 0.1946,
+   "AG-BAWANG": 0.2607,
+   "TELUR": 0.1128
+  }
+ },
+ "popularitas": {
+  "pagi": {
+   "AG-BAWANG": 0.4416,
+   "TELUR": 0.7532,
+   "NASI": 0.3377,
+   "AG-KEJU": 0.4545,
+   "ES-JERUK": 0.5325,
+   "AG-MATAH": 0.3701,
+   "ES-TEH": 1.0,
+   "AG-ORI": 0.7532,
+   "AG-MOZA": 0.3117,
+   "AIR": 0.2662
+  },
+  "siang": {
+   "AG-KEJU": 0.4362,
+   "ES-JERUK": 0.4828,
+   "AG-BAWANG": 0.4052,
+   "ES-TEH": 1.0,
+   "TAHU-TEMPE": 0.5603,
+   "NASI": 0.3293,
+   "AG-ORI": 0.7448,
+   "AG-MOZA": 0.2897,
+   "AG-MATAH": 0.2845,
+   "TELUR": 0.1207,
+   "AIR": 0.2724
+  },
+  "sore": {
+   "AG-MOZA": 0.3488,
+   "AIR": 0.2698,
+   "AG-BAWANG": 0.5163,
+   "ES-TEH": 1.0,
+   "NASI": 0.4651,
+   "AG-ORI": 0.7721,
+   "ES-JERUK": 0.6698,
+   "AG-MATAH": 0.3581,
+   "TELUR": 0.1023,
+   "AG-KEJU": 0.4558
+  }
+ }
+}

@@ -1,0 +1,38 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "urn:geprek-k3:event:pesanan.dibayar:v1",
+ "title": "pesanan.dibayar",
+ "description": "Saga selesai sukses; pesanan masuk antrean dapur. Produsen: Pesanan. Konsumen: Notifikasi.",
+ "allOf": [
+  {
+   "$ref": "urn:geprek-k3:event-envelope:v1"
+  }
+ ],
+ "properties": {
+  "type": {
+   "const": "pesanan.dibayar"
+  },
+  "data": {
+   "type": "object",
+   "required": [
+    "pesanan_id",
+    "pelanggan",
+    "total"
+   ],
+   "properties": {
+    "pesanan_id": {
+     "type": "string"
+    },
+    "pelanggan": {
+     "type": "string"
+    },
+    "total": {
+     "type": "integer"
+    },
+    "payment_id": {
+     "type": "string"
+    }
+   }
+  }
+ }
+}

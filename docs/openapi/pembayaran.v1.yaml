@@ -1,0 +1,323 @@
+openapi: 3.0.3
+info:
+  title: Pembayaran API (simulasi) - Geprek K3
+  version: 1.0.0
+  description: 'Simulasi Saldo Kantin dan QRIS, beserta refund sebagai kompensasi. Tidak memproses uang sungguhan.
+
+
+    Kebijakan versi: URL berprefiks /v1. Perubahan yang mematahkan kontrak dirilis sebagai /v2 dan /v1 dipertahankan minimal satu semester setelah
+    diumumkan deprecated (header `Deprecation`). Penambahan field bersifat aditif; konsumen wajib menjadi tolerant reader (abaikan field yang
+    tidak dikenal).'
+servers:
+- url: http://pembayaran:8000
+paths:
+  /v1/pembayaran:
+    post:
+      tags:
+      - pembayaran
+      summary: Tagih pesanan (idempoten per order_id)
+      parameters:
+      - name: X-Trace-Id
+        in: header
+        required: false
+        schema:
+          type: string
+        description: ID jejak lintas layanan. Dibuat gateway bila kosong dan selalu dikembalikan di header respons.
+      - name: Idempotency-Key
+        in: header
+        required: false
+        schema:
+          type: string
+        description: Kunci idempoten; permintaan ulang dengan kunci sama mengembalikan hasil pertama tanpa efek ganda.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - order_id
+              - pelanggan
+              - jumlah
+              - metode
+              properties:
+                order_id:
+                  type: string
+                pelanggan:
+                  type: string
+                jumlah:
+                  type: integer
+                  minimum: 1
+                metode:
+                  type: string
+                  enum:
+                  - SALDO_KANTIN
+                  - QRIS
+      responses:
+        '201':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pembayaran'
+        '200':
+          description: Sudah diproses sebelumnya
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pembayaran'
+        '402':
+          description: Ditolak (saldo kurang / batas QRIS)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pembayaran'
+        '422':
+          description: Validasi gagal
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /v1/pembayaran/{pid}:
+    parameters:
+    - name: pid
+      in: path
+      required: true
+      schema:
+        type: string
+    get:
+      tags:
+      - pembayaran
+      summary: Detail pembayaran
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pembayaran'
+        '404':
+          description: Tidak ditemukan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: X-Trace-Id
+        in: header
+        required: false
+        schema:
+          type: string
+        description: ID jejak lintas layanan. Dibuat gateway bila kosong dan selalu dikembalikan di header respons.
+  /v1/pembayaran/{pid}/refund:
+    parameters:
+    - name: pid
+      in: path
+      required: true
+      schema:
+        type: string
+    post:
+      tags:
+      - kompensasi
+      summary: Refund (idempoten)
+      responses:
+        '200':
+          description: Dikembalikan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pembayaran'
+        '404':
+          description: Tidak ditemukan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Pembayaran ditolak tidak bisa di-refund
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: X-Trace-Id
+        in: header
+        required: false
+        schema:
+          type: string
+        description: ID jejak lintas layanan. Dibuat gateway bila kosong dan selalu dikembalikan di header respons.
+  /v1/pembayaran/order/{order_id}/refund:
+    parameters:
+    - name: order_id
+      in: path
+      required: true
+      schema:
+        type: string
+    post:
+      tags:
+      - kompensasi
+      summary: Refund berdasarkan order_id; dipakai Saga saat hasil pembayaran tidak pasti
+      responses:
+        '200':
+          description: Dikembalikan / tidak perlu
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pembayaran'
+        '404':
+          description: Tidak pernah ada tagihan
+          content:
+            application/json:
+              schema:
+                type: object
+      parameters:
+      - name: X-Trace-Id
+        in: header
+        required: false
+        schema:
+          type: string
+        description: ID jejak lintas layanan. Dibuat gateway bila kosong dan selalu dikembalikan di header respons.
+  /v1/saldo/{pelanggan}:
+    parameters:
+    - name: pelanggan
+      in: path
+      required: true
+      schema:
+        type: string
+    get:
+      tags:
+      - saldo
+      summary: Saldo kantin pelanggan
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  pelanggan:
+                    type: string
+                  saldo:
+                    type: integer
+      parameters:
+      - name: X-Trace-Id
+        in: header
+        required: false
+        schema:
+          type: string
+        description: ID jejak lintas layanan. Dibuat gateway bila kosong dan selalu dikembalikan di header respons.
+  /health:
+    get:
+      tags:
+      - operasional
+      summary: Status kesehatan layanan
+      responses:
+        '200':
+          description: Sehat
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+        '503':
+          description: Ada dependensi lokal yang mati
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+      parameters:
+      - name: X-Trace-Id
+        in: header
+        required: false
+        schema:
+          type: string
+        description: ID jejak lintas layanan. Dibuat gateway bila kosong dan selalu dikembalikan di header respons.
+  /metrics:
+    get:
+      tags:
+      - operasional
+      summary: Metrik format teks Prometheus
+      responses:
+        '200':
+          description: Metrik
+          content:
+            text/plain:
+              schema:
+                type: string
+      parameters:
+      - name: X-Trace-Id
+        in: header
+        required: false
+        schema:
+          type: string
+        description: ID jejak lintas layanan. Dibuat gateway bila kosong dan selalu dikembalikan di header respons.
+components:
+  schemas:
+    Error:
+      type: object
+      required:
+      - error
+      properties:
+        error:
+          type: object
+          required:
+          - code
+          - message
+          properties:
+            code:
+              type: string
+              example: VALIDASI_GAGAL
+            message:
+              type: string
+            trace_id:
+              type: string
+              nullable: true
+            details:
+              type: object
+              additionalProperties: true
+    Health:
+      type: object
+      properties:
+        status:
+          type: string
+          enum:
+          - ok
+          - degraded
+        service:
+          type: string
+        checks:
+          type: object
+          additionalProperties:
+            type: string
+    Pembayaran:
+      type: object
+      properties:
+        id:
+          type: string
+          example: PAY-8F2A01C3D4
+        order_id:
+          type: string
+        pelanggan:
+          type: string
+        jumlah:
+          type: integer
+        metode:
+          type: string
+          enum:
+          - SALDO_KANTIN
+          - QRIS
+        status:
+          type: string
+          enum:
+          - BERHASIL
+          - DITOLAK
+          - DIKEMBALIKAN
+        alasan:
+          type: string
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+        refunded_at:
+          type: string
+          nullable: true

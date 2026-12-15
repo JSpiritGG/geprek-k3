@@ -1,0 +1,44 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "urn:geprek-k3:event:pesanan.gagal:v1",
+ "title": "pesanan.gagal",
+ "description": "Saga gagal dan kompensasi sudah dijalankan/diantrekan. Produsen: Pesanan. Konsumen: Notifikasi.",
+ "allOf": [
+  {
+   "$ref": "urn:geprek-k3:event-envelope:v1"
+  }
+ ],
+ "properties": {
+  "type": {
+   "const": "pesanan.gagal"
+  },
+  "data": {
+   "type": "object",
+   "required": [
+    "pesanan_id",
+    "pelanggan",
+    "langkah",
+    "alasan"
+   ],
+   "properties": {
+    "pesanan_id": {
+     "type": "string"
+    },
+    "pelanggan": {
+     "type": "string"
+    },
+    "langkah": {
+     "type": "string",
+     "enum": [
+      "RESERVASI_STOK",
+      "PEMBAYARAN",
+      "KONFIRMASI_STOK"
+     ]
+    },
+    "alasan": {
+     "type": "string"
+    }
+   }
+  }
+ }
+}

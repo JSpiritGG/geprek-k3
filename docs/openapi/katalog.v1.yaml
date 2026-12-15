@@ -1,0 +1,414 @@
+openapi: 3.0.3
+info:
+  title: Katalog API - Geprek K3
+  version: 1.0.0
+  description: 'Menu, harga, stok, dan reservasi stok (langkah Saga). Internal; diakses publik lewat gateway.
+
+
+    Kebijakan versi: URL berprefiks /v1. Perubahan yang mematahkan kontrak dirilis sebagai /v2 dan /v1 dipertahankan minimal satu semester setelah
+    diumumkan deprecated (header `Deprecation`). Penambahan field bersifat aditif; konsumen wajib menjadi tolerant reader (abaikan field yang
+    tidak dikenal).
+
+
+    Adaptor SOAP (bonus): WSDL di GET /soap/katalog?wsdl, operasi CekHarga di POST /soap/katalog.'
+servers:
+- url: http://katalog:8000
+  description: jaringan internal compose
+paths:
+  /v1/menu:
+    get:
+      tags:
+      - menu
+      summary: Daftar menu
+      parameters:
+      - name: X-Trace-Id
+        in: header
+        required: false
+        schema:
+          type: string
+        description: ID jejak lintas layanan. Dibuat gateway bila kosong dan selalu dikembalikan di header respons.
+      - name: kategori
+        in: query
+        schema:
+          type: string
+          enum:
+          - geprek
+          - tambahan
+          - minuman
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Menu'
+  /v1/menu/{menu_id}:
+    parameters:
+    - name: menu_id
+      in: path
+      required: true
+      schema:
+        type: string
+    get:
+      tags:
+      - menu
+      summary: Detail menu
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Menu'
+        '404':
+          description: Menu tidak ditemukan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: X-Trace-Id
+        in: header
+        required: false
+        schema:
+          type: string
+        description: ID jejak lintas layanan. Dibuat gateway bila kosong dan selalu dikembalikan di header respons.
+  /v1/menu/{menu_id}/stok:
+    parameters:
+    - name: menu_id
+      in: path
+      required: true
+      schema:
+        type: string
+    put:
+      tags:
+      - menu
+      summary: Setel stok (penjual)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - stok
+              properties:
+                stok:
+                  type: integer
+                  minimum: 0
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Menu'
+        '404':
+          description: Menu tidak ditemukan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Validasi gagal
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: X-Trace-Id
+        in: header
+        required: false
+        schema:
+          type: string
+        description: ID jejak lintas layanan. Dibuat gateway bila kosong dan selalu dikembalikan di header respons.
+  /v1/reservasi:
+    post:
+      tags:
+      - saga
+      summary: Reservasi stok untuk satu pesanan (idempoten per order_id)
+      parameters:
+      - name: X-Trace-Id
+        in: header
+        required: false
+        schema:
+          type: string
+        description: ID jejak lintas layanan. Dibuat gateway bila kosong dan selalu dikembalikan di header respons.
+      - name: Idempotency-Key
+        in: header
+        required: false
+        schema:
+          type: string
+        description: Kunci idempoten; permintaan ulang dengan kunci sama mengembalikan hasil pertama tanpa efek ganda.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - order_id
+              - items
+              properties:
+                order_id:
+                  type: string
+                items:
+                  type: array
+                  minItems: 1
+                  items:
+                    $ref: '#/components/schemas/ItemRequest'
+      responses:
+        '201':
+          description: Direservasi
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Reservasi'
+        '200':
+          description: Sudah ada (permintaan ulang)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Reservasi'
+        '404':
+          description: Menu tidak dikenal
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Stok tidak cukup; details.items berisi menu yang kurang
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Validasi gagal
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /v1/reservasi/{order_id}/konfirmasi:
+    parameters:
+    - name: order_id
+      in: path
+      required: true
+      schema:
+        type: string
+    post:
+      tags:
+      - saga
+      summary: Konfirmasi reservasi (langkah terakhir Saga)
+      responses:
+        '200':
+          description: Terkonfirmasi
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Reservasi'
+        '404':
+          description: Tidak ada reservasi
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Reservasi sudah dilepas
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: X-Trace-Id
+        in: header
+        required: false
+        schema:
+          type: string
+        description: ID jejak lintas layanan. Dibuat gateway bila kosong dan selalu dikembalikan di header respons.
+  /v1/reservasi/{order_id}/batal:
+    parameters:
+    - name: order_id
+      in: path
+      required: true
+      schema:
+        type: string
+    post:
+      tags:
+      - saga
+      summary: 'Compensating transaction: lepas reservasi dan kembalikan stok (idempoten)'
+      responses:
+        '200':
+          description: Dilepas
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Reservasi'
+        '409':
+          description: Reservasi sudah dikonfirmasi
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: X-Trace-Id
+        in: header
+        required: false
+        schema:
+          type: string
+        description: ID jejak lintas layanan. Dibuat gateway bila kosong dan selalu dikembalikan di header respons.
+  /health:
+    get:
+      tags:
+      - operasional
+      summary: Status kesehatan layanan
+      responses:
+        '200':
+          description: Sehat
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+        '503':
+          description: Ada dependensi lokal yang mati
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+      parameters:
+      - name: X-Trace-Id
+        in: header
+        required: false
+        schema:
+          type: string
+        description: ID jejak lintas layanan. Dibuat gateway bila kosong dan selalu dikembalikan di header respons.
+  /metrics:
+    get:
+      tags:
+      - operasional
+      summary: Metrik format teks Prometheus
+      responses:
+        '200':
+          description: Metrik
+          content:
+            text/plain:
+              schema:
+                type: string
+      parameters:
+      - name: X-Trace-Id
+        in: header
+        required: false
+        schema:
+          type: string
+        description: ID jejak lintas layanan. Dibuat gateway bila kosong dan selalu dikembalikan di header respons.
+components:
+  schemas:
+    Error:
+      type: object
+      required:
+      - error
+      properties:
+        error:
+          type: object
+          required:
+          - code
+          - message
+          properties:
+            code:
+              type: string
+              example: VALIDASI_GAGAL
+            message:
+              type: string
+            trace_id:
+              type: string
+              nullable: true
+            details:
+              type: object
+              additionalProperties: true
+    Health:
+      type: object
+      properties:
+        status:
+          type: string
+          enum:
+          - ok
+          - degraded
+        service:
+          type: string
+        checks:
+          type: object
+          additionalProperties:
+            type: string
+    Menu:
+      type: object
+      required:
+      - id
+      - nama
+      - kategori
+      - harga
+      - stok
+      - tersedia
+      properties:
+        id:
+          type: string
+          example: AG-KEJU
+        nama:
+          type: string
+          example: Ayam Geprek Keju
+        kategori:
+          type: string
+          enum:
+          - geprek
+          - tambahan
+          - minuman
+        harga:
+          type: integer
+          description: Rupiah
+          example: 16000
+        stok:
+          type: integer
+          minimum: 0
+        tersedia:
+          type: boolean
+    ItemRequest:
+      type: object
+      required:
+      - menu_id
+      - qty
+      properties:
+        menu_id:
+          type: string
+        qty:
+          type: integer
+          minimum: 1
+          maximum: 20
+    Reservasi:
+      type: object
+      properties:
+        order_id:
+          type: string
+        status:
+          type: string
+          enum:
+          - RESERVED
+          - CONFIRMED
+          - RELEASED
+        items:
+          type: array
+          items:
+            type: object
+            properties:
+              menu_id:
+                type: string
+              qty:
+                type: integer
+              harga:
+                type: integer
+              subtotal:
+                type: integer
+        total:
+          type: integer

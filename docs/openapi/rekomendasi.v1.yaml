@@ -1,0 +1,185 @@
+openapi: 3.0.3
+info:
+  title: Rekomendasi AI API - Geprek K3
+  version: 1.0.0
+  description: 'Rekomendasi menu tambahan dari model berversi (asosiasi item + popularitas per slot waktu).
+
+
+    Kebijakan versi: URL berprefiks /v1. Perubahan yang mematahkan kontrak dirilis sebagai /v2 dan /v1 dipertahankan minimal satu semester setelah
+    diumumkan deprecated (header `Deprecation`). Penambahan field bersifat aditif; konsumen wajib menjadi tolerant reader (abaikan field yang
+    tidak dikenal).'
+servers:
+- url: http://rekomendasi:8000
+paths:
+  /v1/rekomendasi:
+    get:
+      tags:
+      - ai
+      summary: Rekomendasi menu
+      parameters:
+      - name: X-Trace-Id
+        in: header
+        required: false
+        schema:
+          type: string
+        description: ID jejak lintas layanan. Dibuat gateway bila kosong dan selalu dikembalikan di header respons.
+      - name: keranjang
+        in: query
+        schema:
+          type: string
+        description: menu_id dipisah koma
+        example: AG-KEJU,NASI
+      - name: jam
+        in: query
+        schema:
+          type: integer
+          minimum: 0
+          maximum: 23
+      - name: k
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 10
+          default: 3
+      - name: kecuali
+        in: query
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Rekomendasi'
+        '422':
+          description: Validasi gagal
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /v1/model:
+    get:
+      tags:
+      - ai
+      summary: 'Metadata model: versi, data latih, metrik, batasan'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+      parameters:
+      - name: X-Trace-Id
+        in: header
+        required: false
+        schema:
+          type: string
+        description: ID jejak lintas layanan. Dibuat gateway bila kosong dan selalu dikembalikan di header respons.
+  /health:
+    get:
+      tags:
+      - operasional
+      summary: Status kesehatan layanan
+      responses:
+        '200':
+          description: Sehat
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+        '503':
+          description: Ada dependensi lokal yang mati
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+      parameters:
+      - name: X-Trace-Id
+        in: header
+        required: false
+        schema:
+          type: string
+        description: ID jejak lintas layanan. Dibuat gateway bila kosong dan selalu dikembalikan di header respons.
+  /metrics:
+    get:
+      tags:
+      - operasional
+      summary: Metrik format teks Prometheus
+      responses:
+        '200':
+          description: Metrik
+          content:
+            text/plain:
+              schema:
+                type: string
+      parameters:
+      - name: X-Trace-Id
+        in: header
+        required: false
+        schema:
+          type: string
+        description: ID jejak lintas layanan. Dibuat gateway bila kosong dan selalu dikembalikan di header respons.
+components:
+  schemas:
+    Error:
+      type: object
+      required:
+      - error
+      properties:
+        error:
+          type: object
+          required:
+          - code
+          - message
+          properties:
+            code:
+              type: string
+              example: VALIDASI_GAGAL
+            message:
+              type: string
+            trace_id:
+              type: string
+              nullable: true
+            details:
+              type: object
+              additionalProperties: true
+    Health:
+      type: object
+      properties:
+        status:
+          type: string
+          enum:
+          - ok
+          - degraded
+        service:
+          type: string
+        checks:
+          type: object
+          additionalProperties:
+            type: string
+    Rekomendasi:
+      type: object
+      properties:
+        model_version:
+          type: string
+          example: 1.0.0
+        keranjang:
+          type: array
+          items:
+            type: string
+        jam:
+          type: integer
+        data:
+          type: array
+          items:
+            type: object
+            properties:
+              menu_id:
+                type: string
+              skor:
+                type: number
+              alasan:
+                type: string

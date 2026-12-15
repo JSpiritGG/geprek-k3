@@ -1,0 +1,97 @@
+# Jalankan seluruh sistem:  cp .env.example .env  (lalu isi JWT_SECRET)  &&  docker compose up --build
+# Hanya gateway yang dibuka ke host (port 8080). Layanan lain hanya bisa dijangkau di jaringan internal.
+name: geprek-k3
+
+# 4 proses x 2 thread untuk layanan tanpa thread latar (ADR-012).
+x-multiproses: &multiproses
+  GUNICORN_WORKERS: "4"
+  GUNICORN_THREADS: "2"
+
+x-service: &service
+  restart: unless-stopped
+  env_file: .env
+  networks: [internal]
+  healthcheck:
+    test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=2)"]
+    interval: 10s
+    timeout: 3s
+    retries: 3
+    start_period: 5s
+
+services:
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes: [redis-data:/data]
+    networks: [internal]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+
+  katalog:
+    <<: *service
+    build: { context: ., dockerfile: docker/Dockerfile, args: { SERVICE: katalog } }
+    environment:
+      <<: *multiproses
+      DB_PATH: /data/katalog.db
+    volumes: [katalog-data:/data]
+
+  pembayaran:
+    <<: *service
+    build: { context: ., dockerfile: docker/Dockerfile, args: { SERVICE: pembayaran } }
+    environment:
+      <<: *multiproses
+      DB_PATH: /data/pembayaran.db
+    volumes: [pembayaran-data:/data]
+
+  pesanan:
+    <<: *service
+    build: { context: ., dockerfile: docker/Dockerfile, args: { SERVICE: pesanan } }
+    environment:
+      DB_PATH: /data/pesanan.db
+      KATALOG_URL: http://katalog:8000
+      PEMBAYARAN_URL: http://pembayaran:8000
+      REDIS_URL: redis://redis:6379/0
+    volumes: [pesanan-data:/data]
+    depends_on: [redis]
+
+  notifikasi:
+    <<: *service
+    build: { context: ., dockerfile: docker/Dockerfile, args: { SERVICE: notifikasi } }
+    environment:
+      DB_PATH: /data/notifikasi.db
+      REDIS_URL: redis://redis:6379/0
+    volumes: [notifikasi-data:/data]
+    depends_on: [redis]
+
+  rekomendasi:
+    <<: *service
+    build: { context: ., dockerfile: docker/Dockerfile, args: { SERVICE: rekomendasi } }
+    environment:
+      <<: *multiproses
+      MODEL_PATH: /app/models/rekomendasi-v1.0.0.json
+
+  gateway:
+    <<: *service
+    build: { context: ., dockerfile: docker/Dockerfile, args: { SERVICE: gateway } }
+    environment:
+      KATALOG_URL: http://katalog:8000
+      PESANAN_URL: http://pesanan:8000
+      PEMBAYARAN_URL: http://pembayaran:8000
+      NOTIFIKASI_URL: http://notifikasi:8000
+      <<: *multiproses
+      REKOMENDASI_URL: http://rekomendasi:8000
+    ports: ["8080:8000"]
+    # Sengaja tanpa "condition: service_healthy": gateway tetap hidup walau satu upstream mati.
+    depends_on: [katalog, pesanan, pembayaran, notifikasi, rekomendasi]
+
+networks:
+  internal:
+
+volumes:
+  redis-data:
+  katalog-data:
+  pembayaran-data:
+  pesanan-data:
+  notifikasi-data:

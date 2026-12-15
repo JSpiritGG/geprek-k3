@@ -1,0 +1,13 @@
+[tool.ruff]
+line-length = 160
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B"]
+ignore = ["B904"]  # raise ApiError di dalam except sengaja tanpa 'from'
+
+[tool.pytest.ini_options]
+addopts = "-q -p no:cacheprovider"
+
+[tool.coverage.run]
+omit = ["*/tests/*", "conftest.py"]

@@ -1,0 +1,1 @@
+{"skenario": "POST /api/v1/pesanan berurutan (Saga 3 langkah, 6 panggilan jaringan)", "n": 60, "p50_ms": 19.8, "p95_ms": 26.9, "maks_ms": 35.7}

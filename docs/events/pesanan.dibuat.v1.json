@@ -1,0 +1,31 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "urn:geprek-k3:event:pesanan.dibuat:v1",
+ "title": "pesanan.dibuat",
+ "description": "Pesanan tercatat, Saga dimulai. Produsen: Pesanan. Konsumen: Notifikasi.",
+ "allOf": [
+  {
+   "$ref": "urn:geprek-k3:event-envelope:v1"
+  }
+ ],
+ "properties": {
+  "type": {
+   "const": "pesanan.dibuat"
+  },
+  "data": {
+   "type": "object",
+   "required": [
+    "pesanan_id",
+    "pelanggan"
+   ],
+   "properties": {
+    "pesanan_id": {
+     "type": "string"
+    },
+    "pelanggan": {
+     "type": "string"
+    }
+   }
+  }
+ }
+}

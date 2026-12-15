@@ -1,0 +1,13 @@
+Pembayaran DIMATIKAN. stok TAHU-TEMPE awal: 40
+pesanan #1: HTTP 424 PEMBAYARAN_TIDAK_TERSEDIA    1298 ms
+pesanan #2: HTTP 424 PEMBAYARAN_TIDAK_TERSEDIA    1251 ms
+pesanan #3: HTTP 424 PEMBAYARAN_TIDAK_TERSEDIA    1271 ms
+pesanan #4: HTTP 424 PEMBAYARAN_TIDAK_TERSEDIA    838 ms
+pesanan #5: HTTP 424 PEMBAYARAN_TIDAK_TERSEDIA    903 ms
+pesanan #6: HTTP 424 PEMBAYARAN_TIDAK_TERSEDIA    847 ms
+stok TAHU-TEMPE saat pembayaran mati: 40
+kompensasi tertunda (belum selesai): [('REFUND', 6)]
+--- 12 detik setelah pembayaran dihidupkan kembali ---
+kompensasi tertunda (belum selesai): []
+kompensasi diselesaikan oleh relay: [('REFUND', 7)]
+stok TAHU-TEMPE: 40

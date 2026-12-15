@@ -1,0 +1,43 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "urn:geprek-k3:event:pesanan.status_berubah:v1",
+ "title": "pesanan.status_berubah",
+ "description": "Penjual memproses pesanan. Produsen: Pesanan. Konsumen: Notifikasi.",
+ "allOf": [
+  {
+   "$ref": "urn:geprek-k3:event-envelope:v1"
+  }
+ ],
+ "properties": {
+  "type": {
+   "const": "pesanan.status_berubah"
+  },
+  "data": {
+   "type": "object",
+   "required": [
+    "pesanan_id",
+    "pelanggan",
+    "status"
+   ],
+   "properties": {
+    "pesanan_id": {
+     "type": "string"
+    },
+    "pelanggan": {
+     "type": "string"
+    },
+    "status_lama": {
+     "type": "string"
+    },
+    "status": {
+     "type": "string",
+     "enum": [
+      "DIMASAK",
+      "SIAP_DIAMBIL",
+      "SELESAI"
+     ]
+    }
+   }
+  }
+ }
+}

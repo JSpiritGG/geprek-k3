@@ -1,0 +1,7 @@
+Redis (broker) DIMATIKAN.
+buat pesanan: 201 DIBAYAR GK3-261214-215AE5 None
+outbox_pending di Pesanan: 1
+health notifikasi: {'checks': {'broker': 'down', 'database': 'ok'}, 'service': 'notifikasi', 'status': 'degraded'}
+--- Redis dihidupkan kembali, tunggu 6 detik ---
+outbox_pending: 0
+notifikasi untuk pesanan itu: ['pesanan.dibayar', 'pesanan.dibuat']

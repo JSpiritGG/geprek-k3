@@ -1,0 +1,11 @@
+{
+ "path": "/api/v1/beranda?keranjang=AG-ORI",
+ "users": 10,
+ "detik": 15.0,
+ "permintaan": 2628,
+ "rps": 174.8,
+ "p50_ms": 55.5,
+ "p95_ms": 86.2,
+ "p99_ms": 101.1,
+ "galat": {}
+}

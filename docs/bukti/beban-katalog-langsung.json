@@ -1,0 +1,11 @@
+{
+ "path": "/v1/menu",
+ "users": 10,
+ "detik": 10.0,
+ "permintaan": 7196,
+ "rps": 719.2,
+ "p50_ms": 12.9,
+ "p95_ms": 27.1,
+ "p99_ms": 34.3,
+ "galat": {}
+}
